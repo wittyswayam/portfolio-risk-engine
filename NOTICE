@@ -1,0 +1,30 @@
+
+NOTICE
+
+Scope of the MIT licence
+------------------------
+The MIT licence in the file LICENSE applies to the original code of this
+project (the contents of src/, scripts/, tests/ and configs/) and to
+documentation text written for this project. It does not apply to third-party
+data or materials, which remain subject to their respective rights and terms.
+
+Generated results
+-----------------
+The tables and reports generated under results/ are computed from third-party data. They are not distributed with
+this repository. Whether they may be redistributed separately depends on the owners' terms, which this project has
+not been able to establish (see below).
+
+Third-party data (not included, not licensed here)
+--------------------------------------------------
+The Kenneth R. French Data Library files used by this project (Fama/French 5 factors 2x3, the momentum factor and
+the 25 size/book-to-market portfolios; CRSP vintage 202609) are copyright Eugene F. Fama and Kenneth R. French.
+They are NOT distributed with this repository, and no processed copy of them is distributed. Users obtain them
+from the official website (https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) with
+scripts/download_data.py.
+
+The pages of the Data Library reviewed for this project state a copyright notice but no licence, permission or
+redistribution terms. The licensing question has NOT been legally resolved, and nothing in this repository is
+legal advice or a statement that permission has been obtained. Nothing in the MIT licence grants any right in
+those data.
+
+Please cite the data and methodology sources listed in README.md.

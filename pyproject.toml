@@ -1,0 +1,22 @@
+[project]
+name = "portfolio-risk-engine"
+version = "0.1.0"
+description = "Portfolio optimization, factor-regression attribution and cost-aware backtesting on Kenneth French academic portfolios (research code, not a trading system)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+    "numpy>=2.5,<3",
+    "pandas>=3.0,<4",
+    "scipy>=1.18,<2",
+    "scikit-learn>=1.9,<2",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.1,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

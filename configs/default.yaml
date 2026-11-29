@@ -1,0 +1,148 @@
+# Configuration. Phase 2 contains the data section only; strategy, backtest and
+# cost settings are added in later phases.
+#
+# Decisions already agreed (to be implemented in later phases):
+#   position cap 10%; mean-variance lambda=5 (sensitivity 2, 10);
+#   transaction cost 10 bps baseline (sensitivity 0, 25); Ledoit-Wolf covariance
+#   baseline with sample covariance as comparison.
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  report_path: results/data_validation_report.md
+
+  # Observed on the real files (scripts/inspect_raw.py, CRSP vintage 202609).
+  # These are guards: if a future download differs, the pipeline fails loudly instead of adapting.
+  expected_aligned:
+    start: "1963-07"
+    end: "2026-09"
+    n_months: 759
+
+  sources:
+    - name: ff5_2x3
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip
+      description: Fama/French 5 research factors (2x3), monthly, plus RF
+      title: null            # the file has exactly one monthly table
+      expected_columns: [Mkt-RF, SMB, HML, RMW, CMA, RF]
+    - name: momentum
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/F-F_Momentum_Factor_CSV.zip
+      description: Momentum factor (Mom), monthly
+      title: null            # the file has exactly one monthly table
+      expected_columns: [Mom]
+    - name: portfolios_25_size_bm
+      url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/25_Portfolios_5x5_CSV.zip
+      description: 25 portfolios formed on size and book-to-market (5x5), monthly
+      # The file has 8 monthly tables; the value-weighted returns are selected by this exact title.
+      title: "Average Value Weighted Returns -- Monthly"
+      expected_columns:
+        - SMALL LoBM
+        - ME1 BM2
+        - ME1 BM3
+        - ME1 BM4
+        - SMALL HiBM
+        - ME2 BM1
+        - ME2 BM2
+        - ME2 BM3
+        - ME2 BM4
+        - ME2 BM5
+        - ME3 BM1
+        - ME3 BM2
+        - ME3 BM3
+        - ME3 BM4
+        - ME3 BM5
+        - ME4 BM1
+        - ME4 BM2
+        - ME4 BM3
+        - ME4 BM4
+        - ME4 BM5
+        - BIG LoBM
+        - ME5 BM2
+        - ME5 BM3
+        - ME5 BM4
+        - BIG HiBM
+
+# Phase 3 - risk estimation and optimization. These values document the approved methodology and are used as the
+# defaults of scripts/validate_optimizers.py (--cap) and of the module constants; the modules do not parse this file yet.
+optimization:
+  window_months: 120            # completed monthly observations per formation window
+  periods_per_year: 12          # mu_ann = 12 * mean, Sigma_ann = 12 * monthly covariance
+  return_series: excess         # total return minus RF for both mu and Sigma
+  covariance:
+    baseline: ledoit_wolf       # scikit-learn LedoitWolf (target: scaled identity), divide-by-T
+    comparison: sample          # divide-by-T sample covariance
+  constraints:
+    long_only: true
+    fully_invested: true
+    max_weight: 0.10            # infeasible if max_weight * n_assets < 1 -> InfeasibleCapError
+  mean_variance:
+    objective: "maximize mu'w - (lambda/2) w'Sigma w"
+    risk_aversion: 5.0          # baseline
+    sensitivities: [2.0, 10.0]
+  risk_parity:
+    method: spinu_convex        # min 1/2 y'Sigma y - (1/N) sum(log y); w = y / sum(y)
+    fallback_when_cap_binds: capped_least_squares_risk_share   # always flagged: RiskParityFallbackWarning + result fields
+
+# Phase 4 - factor regressions and performance attribution. Documents the approved methodology; the scripts use
+# these values as defaults (the modules do not parse this file). Strategies and Phase 3 settings are unchanged.
+factor_regression:
+  strategy_returns:             # frictionless: r_{t+1} = w_t' R_total,t+1 ; no costs, drift, turnover
+    realised_months: 639        # 640 formation dates, final date has no realised month
+    first_month: "1973-07"
+    last_month: "2026-09"
+  strategies:
+    headline: [ew, minvar_lw, mv5_lw, rp_lw]                      # confirmatory
+    exploratory: [minvar_sample, mv5_sample, rp_sample, mv2_lw, mv10_lw]
+  models:
+    CAPM: [Mkt-RF]
+    FF3-style: [Mkt-RF, SMB, HML]          # SMB/HML from the FF5 2x3 file, not an official FF3 dataset
+    FF5: [Mkt-RF, SMB, HML, RMW, CMA]      # headline baseline
+    FF5+Mom: [Mkt-RF, SMB, HML, RMW, CMA, Mom]   # main robustness model
+  baseline_model: FF5
+  newey_west:
+    kernel: bartlett
+    lags: 6
+    sensitivity_lags: [0, 3, 12]            # L=0 reported uncorrected (= White/HC0) and with T/(T-k) (HC1)
+    small_sample_correction: T/(T-k)
+    critical_values: t_T_minus_k
+    confidence_level: 0.95
+  multiple_testing:
+    confirmatory_alphas: holm              # 4 headline alphas, FF5
+    pairwise_headline_alpha_differences: holm   # 6 pairs, FF5
+    exploratory: benjamini_yekutieli       # remaining full-sample alpha tests (one family); subperiod alpha tests a separate BY family
+  subperiods:
+    - {name: "1973-07..1999-12", start: "1973-07", end: "1999-12"}
+    - {name: "2000-01..2026-09", start: "2000-01", end: "2026-09"}
+  rolling_window_months: 120
+  outputs_dir: results/factor_regression
+  report: results/factor_regression_report.md
+
+# Phase 5 - performance evaluation and backtesting. Documents the approved methodology; scripts/run_backtest.py holds the
+# same constants and tests/test_backtest_outputs.py asserts that they agree. Phase 1-4 settings are unchanged.
+backtest:
+  timing: same_close_execution          # signal at month-end t, executed at that close, held during t+1 (as Phase 3/4)
+  rebalancing: monthly_to_target
+  costs:                                # stylised SCENARIOS (not observed costs); per dollar traded per side
+    baseline_bps: 10
+    scenarios_bps: [0, 5, 10, 25, 50, 100]
+    initial_investment_cost: included_separately
+    liquidation_cost: none
+  turnover: {one_way: max_buys_sells, two_way: buys_plus_sells}
+  volatility: {annualised_volatility: total_returns, sharpe_sortino_downside: excess_returns}
+  benchmarks: [market, bh_ew, cash]     # monthly-rebalanced equal weight is the headline `ew` strategy
+  bootstrap:
+    method: stationary
+    replications: 10000
+    seed: 20261126
+    block_length_rule: politis_white_patton_politis_white_2009_median
+    sensitivity_blocks: [3, 6, 12, 24]
+    se_bandwidth_rule: newey_west_1994       # separate from the block length
+    se_bandwidth_sensitivity: [3, 12]
+    cross_check: circular_block
+  tests:
+    primary: {family: [minvar_lw, mv5_lw, rp_lw], reference: ew, cost_bps: 10, correction: holm}
+    exploratory: {correction: benjamini_yekutieli, size: 8}
+  break_even: {grid_bps: [0, 100, 1], fine_grid_bps: [0, 100, 0.1]}
+  delayed_execution: exploratory_robustness
+  outputs_dir: results/backtest
+  report: results/backtest_report.md
+  validation_report: results/backtest_validation_report.md

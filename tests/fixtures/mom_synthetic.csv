@@ -1,0 +1,20 @@
+Synthetic test fixture, not real data; layout imitation (created using the 202609 CRSP database).
+Invented values in the layout of a one-column momentum file.
+
+Missing data would be indicated by -99.99 or -999 (none are present here).
+
+,Mom
+192701,    0.50
+192702,   -1.25
+192703,    2.75
+192704,    3.00
+192705,   -0.75
+192706,    1.50
+
+Annual Factors:
+January-December 
+,Mom
+  1927,   20.25
+  1928,   15.50
+
+Synthetic fixture footer line, not a data row.

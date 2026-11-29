@@ -1,0 +1,17 @@
+Synthetic test fixture, not real data; layout imitation (created using the 202609 CRSP database).
+Invented values in the layout of a five-factor monthly file.
+
+,Mkt-RF,SMB,HML,RMW,CMA,RF
+196307,    1.11,   -0.22,    0.33,    0.44,   -0.55,    0.20
+196308,   -2.50,    0.75,   -1.25,    0.60,    0.15,    0.21
+196309,    3.05,   -1.10,    0.90,   -0.35,    1.45,    0.22
+196310,    0.95,    0.40,   -0.65,    1.20,   -0.85,    0.23
+196311,   -1.70,    1.30,    0.55,   -0.90,    0.25,    0.24
+196312,    2.20,   -0.45,    1.05,    0.10,   -1.35,    0.25
+
+ Annual Factors: January-December 
+,Mkt-RF,SMB,HML,RMW,CMA,RF
+  1964,    9.10,    1.20,   -3.30,    4.40,    2.50,    3.60
+  1965,    7.70,   -2.80,    5.90,    0.60,   -1.10,    3.90
+
+Synthetic fixture footer line, not a data row.

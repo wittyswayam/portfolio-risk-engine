@@ -1,0 +1,46 @@
+{
+  "crsp_vintage": "202609",
+  "files": {
+    "ff5_2x3": {
+      "bytes": 11971,
+      "description": "Fama/French 5 research factors (2x3), monthly, plus RF",
+      "file": "F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "zip_members": [
+        {
+          "bytes": 51371,
+          "name": "F-F_Research_Data_5_Factors_2x3.csv"
+        }
+      ]
+    },
+    "momentum": {
+      "bytes": 5603,
+      "description": "Momentum factor (Mom), monthly",
+      "file": "F-F_Momentum_Factor_CSV.zip",
+      "sha256": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/F-F_Momentum_Factor_CSV.zip",
+      "zip_members": [
+        {
+          "bytes": 21656,
+          "name": "F-F_Momentum_Factor.csv"
+        }
+      ]
+    },
+    "portfolios_25_size_bm": {
+      "bytes": 549163,
+      "description": "25 portfolios formed on size and book-to-market (5x5), monthly",
+      "file": "25_Portfolios_5x5_CSV.zip",
+      "sha256": "ec3a80f94edf98b730790e4fff4f30ed5f0a00494a665c20e15665f580e41557",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.French/ftp/25_Portfolios_5x5_CSV.zip",
+      "zip_members": [
+        {
+          "bytes": 2339116,
+          "name": "25_Portfolios_5x5.csv"
+        }
+      ]
+    }
+  },
+  "purpose": "Expected identity of the Kenneth French Data Library files used for the frozen results. Contains source URLs and SHA-256 hashes only; no data.",
+  "schema": 1
+}
